@@ -46,7 +46,7 @@ NPM: [https://www.npmjs.com/package/@fangjunjie/ssh-mcp-server](https://www.npmj
   -p, --port          SSH 服务器端口
   -u, --username      SSH 用户名
   -w, --password      SSH 密码
-  -k, --privateKey    SSH 私钥文件路径
+  -k, --privateKey    SSH 私钥文件路径（支持 ~ 扩展）或直接传入私钥内容
   -P, --passphrase    私钥密码（如果有的话）
   -W, --whitelist     命令白名单，以逗号分隔的正则表达式
   -B, --blacklist     命令黑名单，以逗号分隔的正则表达式
@@ -75,6 +75,8 @@ NPM: [https://www.npmjs.com/package/@fangjunjie/ssh-mcp-server](https://www.npmj
 
 #### 🔐 使用私钥
 
+**使用私钥文件路径（支持 ~ 扩展）：**
+
 ```json
 {
   "mcpServers": {
@@ -92,6 +94,28 @@ NPM: [https://www.npmjs.com/package/@fangjunjie/ssh-mcp-server](https://www.npmj
   }
 }
 ```
+
+**直接传入私钥内容：**
+
+```json
+{
+  "mcpServers": {
+    "ssh-mpc-server": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@fangjunjie/ssh-mcp-server",
+        "--host", "192.168.1.1",
+        "--port", "22",
+        "--username", "root",
+        "--privateKey", "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAABlwAAAAdzc2gtcn\n...\n-----END OPENSSH PRIVATE KEY-----"
+      ]
+    }
+  }
+}
+```
+
+> **注意**：`--privateKey` 参数现在支持两种方式：文件路径和直接传入私钥内容。文件路径支持波浪号（`~`）扩展为用户主目录。
 
 #### 🔏 使用带密码私钥
 
