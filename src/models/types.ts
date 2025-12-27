@@ -7,7 +7,7 @@ export interface SSHConfig {
   port: number;
   username: string;
   password?: string;
-  privateKey?: string;
+  privateKey?: string; // SSH private key file path (supports ~ expansion) or direct private key content
   passphrase?: string;
   commandWhitelist?: string[]; // Command whitelist (array of regex strings)
   commandBlacklist?: string[]; // Command blacklist (array of regex strings)

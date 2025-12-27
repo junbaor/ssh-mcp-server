@@ -5,6 +5,7 @@ import { Logger } from "../utils/logger.js";
 import { collectSystemStatus } from "../utils/status-collector.js";
 import fs from "fs";
 import path from "path";
+import os from "os";
 import { SFTPWrapper } from "ssh2";
 
 /**
@@ -19,6 +20,39 @@ export class SSHConnectionManager {
   private defaultName: string = "default";
 
   private constructor() {}
+
+  /**
+   * Expand tilde in path to home directory
+   */
+  private expandTildePath(filePath: string): string {
+    if (filePath.startsWith("~/") || filePath === "~") {
+      return path.join(os.homedir(), filePath.slice(1));
+    }
+    return filePath;
+  }
+
+  /**
+   * Determine if the privateKey is a file path or direct key content
+   * Returns the key content as string
+   */
+  private resolvePrivateKey(privateKey: string): string {
+    // Check if it looks like a direct SSH private key content
+    if (
+      privateKey.includes("-----BEGIN") &&
+      (privateKey.includes("PRIVATE KEY-----") ||
+        privateKey.includes("RSA PRIVATE KEY-----") ||
+        privateKey.includes("DSA PRIVATE KEY-----") ||
+        privateKey.includes("EC PRIVATE KEY-----") ||
+        privateKey.includes("OPENSSH PRIVATE KEY-----"))
+    ) {
+      // Direct private key content
+      return privateKey;
+    }
+
+    // Otherwise, treat as file path
+    const expandedPath = this.expandTildePath(privateKey);
+    return fs.readFileSync(expandedPath, "utf8");
+  }
 
   /**
    * Get singleton instance
@@ -167,7 +201,7 @@ export class SSHConnectionManager {
       }
       if (config.privateKey) {
         try {
-          sshConfig.privateKey = fs.readFileSync(config.privateKey, "utf8");
+          sshConfig.privateKey = this.resolvePrivateKey(config.privateKey);
           if (config.passphrase) {
             sshConfig.passphrase = config.passphrase;
           }
@@ -178,7 +212,7 @@ export class SSHConnectionManager {
         } catch (err) {
           return reject(
             new Error(
-              `Failed to read private key file for [${key}]: ${
+              `Failed to process private key for [${key}]: ${
                 (err as Error).message
               }`
             )

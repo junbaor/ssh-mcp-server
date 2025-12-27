@@ -55,7 +55,7 @@ Options:
   -p, --port          SSH server port
   -u, --username      SSH username
   -w, --password      SSH password
-  -k, --privateKey    SSH private key file path
+  -k, --privateKey    SSH private key file path (supports ~ expansion) or direct private key content
   -P, --passphrase    Private key passphrase (if any)
   -W, --whitelist     Command whitelist, comma-separated regular expressions
   -B, --blacklist     Command blacklist, comma-separated regular expressions
@@ -85,6 +85,8 @@ Options:
 
 #### 🔐 Using Private Key
 
+**Using Private Key File Path (with ~ expansion support):**
+
 ```json
 {
   "mcpServers": {
@@ -102,6 +104,28 @@ Options:
   }
 }
 ```
+
+**Using Direct Private Key Content:**
+
+```json
+{
+  "mcpServers": {
+    "ssh-mpc-server": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@fangjunjie/ssh-mcp-server",
+        "--host", "192.168.1.1",
+        "--port", "22",
+        "--username", "root",
+        "--privateKey", "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAABlwAAAAdzc2gtcn\n...\n-----END OPENSSH PRIVATE KEY-----"
+      ]
+    }
+  }
+}
+```
+
+> **Note**: The `--privateKey` parameter now supports both file paths and direct private key content. File paths support tilde (`~`) expansion for home directory.
 
 #### 🔏 Using Private Key with Passphrase
 
@@ -266,7 +290,10 @@ Example response:
 This server provides powerful capabilities to execute commands and transfer files on remote servers. To ensure it is used securely, please consider the following:
 
 - **Command Whitelisting**: It is *strongly recommended* to use the `--whitelist` option to restrict the set of commands that can be executed. Without a whitelist, any command can be executed on the remote server, which can be a significant security risk.
-- **Private Key Security**: The server reads the SSH private key into memory. Ensure that the machine running the `ssh-mcp-server` is secure. Do not expose the server to untrusted networks.
+- **Private Key Security**:
+  - When using file path: The server reads the SSH private key into memory from the specified file. Ensure that the machine running the `ssh-mcp-server` is secure.
+  - When using direct key content: The private key is passed as a command-line argument, which may be visible in process listings. Use this method only in trusted environments or consider using file-based authentication for better security.
+  - Do not expose the server to untrusted networks.
 - **Denial of Service (DoS)**: The server does not have built-in rate limiting. An attacker could potentially launch a DoS attack by flooding the server with connection requests or large file transfers. It is recommended to run the server behind a firewall or reverse proxy with rate-limiting capabilities.
 - **Path Traversal**: The server has built-in protection against path traversal attacks on the local filesystem. However, it is still important to be mindful of the paths used in `upload` and `download` commands.
 
